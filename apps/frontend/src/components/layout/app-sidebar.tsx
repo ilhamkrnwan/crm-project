@@ -45,7 +45,7 @@ export default function AppSidebar() {
 
   const { isOpen } = useMediaQuery();
   const filteredGroups = useFilteredNavGroups(navGroups);
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const user = session?.user;
 
   const handleSignOut = async () => {
@@ -151,7 +151,15 @@ export default function AppSidebar() {
                   />
                 }
               >
-                {user ? (
+                {sessionPending ? (
+                  <div className="flex items-center gap-2 w-full">
+                    <div className="h-8 w-8 rounded-lg animate-pulse bg-zinc-800" />
+                    <div className="flex flex-col gap-1 flex-1">
+                      <div className="h-3.5 w-20 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3 w-28 animate-pulse rounded bg-zinc-800" />
+                    </div>
+                  </div>
+                ) : user ? (
                   <>
                     <Avatar className='h-8 w-8 rounded-lg'>
                       <AvatarImage src={user.image || undefined} alt={user.name} />

@@ -28,8 +28,8 @@ import { toast } from 'sonner';
 
 export default function OrgSwitcher() {
   const router = useRouter();
-  const { data: orgs } = authClient.useListOrganizations();
-  const { data: activeOrg } = authClient.useActiveOrganization();
+  const { data: orgs, isPending: orgsPending } = authClient.useListOrganizations();
+  const { data: activeOrg, isPending: activeOrgPending } = authClient.useActiveOrganization();
   const [loading, setLoading] = useState(false);
   
   // Dialog state for creating organization
@@ -80,6 +80,8 @@ export default function OrgSwitcher() {
     }
   };
 
+  const isFetching = orgsPending || activeOrgPending || loading;
+
   return (
     <>
       <DropdownMenu>
@@ -88,7 +90,7 @@ export default function OrgSwitcher() {
             <SidebarMenuButton
               size='lg'
               className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
-              disabled={loading}
+              disabled={isFetching}
             />
           }
         >
@@ -96,10 +98,19 @@ export default function OrgSwitcher() {
             <Icons.logo className='size-4' />
           </div>
           <div className='grid flex-1 text-left text-sm leading-tight ml-2'>
-            <span className='truncate font-semibold text-zinc-200'>
-              {activeOrg?.name || 'Personal Account'}
-            </span>
-            <span className='truncate text-xs text-zinc-400'>Workspace</span>
+            {isFetching ? (
+              <div className="flex flex-col gap-1">
+                <div className="h-3.5 w-24 animate-pulse rounded bg-zinc-800" />
+                <div className="h-3 w-16 animate-pulse rounded bg-zinc-800" />
+              </div>
+            ) : (
+              <>
+                <span className='truncate font-semibold text-zinc-200'>
+                  {activeOrg?.name || 'Personal Account'}
+                </span>
+                <span className='truncate text-xs text-zinc-400'>Workspace</span>
+              </>
+            )}
           </div>
           <Icons.chevronsUpDown className='ml-auto size-4 text-zinc-400' />
         </DropdownMenuTrigger>

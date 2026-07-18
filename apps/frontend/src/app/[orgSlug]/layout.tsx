@@ -7,6 +7,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import OrgSync from '@/components/layout/org-sync';
+import TenantGuard from '@/components/layout/tenant-guard';
 
 export const metadata: Metadata = {
   title: 'Next Shadcn Dashboard Starter',
@@ -29,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SidebarInset>
           <Header />
           <InfobarProvider defaultOpen={false}>
-            {children}
+            <TenantGuard>{children}</TenantGuard>
             <InfoSidebar side='right' />
           </InfobarProvider>
         </SidebarInset>
