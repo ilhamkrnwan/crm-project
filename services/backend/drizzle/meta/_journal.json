@@ -8,6 +8,13 @@
       "when": 1784295183588,
       "tag": "0000_groovy_rogue",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784402742849,
+      "tag": "0001_loose_naoko",
+      "breakpoints": true
     }
   ]
 }
