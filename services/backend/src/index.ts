@@ -5,6 +5,9 @@ import { db } from "./db";
 import { redis } from "./cache/redis";
 import { auth } from "./auth";
 import { organizationController } from "./controllers/organization";
+import { whatsappController } from "./controllers/whatsapp";
+import { inboxController } from "./controllers/inbox";
+import { settingsController } from "./controllers/settings";
 import { tenantPlugin } from "./middleware/tenant";
 
 // Auth protection plugin
@@ -39,6 +42,9 @@ const app = new Elysia()
   // Mount Better Auth handler (automatically maps /api/auth/* routes)
   .mount(auth.handler)
   .use(organizationController)
+  .use(whatsappController)
+  .use(inboxController)
+  .use(settingsController)
   .get("/", () => ({
     message: "Welcome to CoreStack API Gateway",
     status: "healthy",

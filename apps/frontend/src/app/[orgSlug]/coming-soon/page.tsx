@@ -12,7 +12,7 @@ function ComingSoonContent() {
   const feature = searchParams.get('feature') || 'Module';
 
   return (
-    <div className='flex h-[calc(100vh-8rem)] items-center justify-center bg-background px-4 text-foreground'>
+    <div className='flex flex-1 w-full h-[calc(100vh-8rem)] items-center justify-center bg-background px-4 text-foreground'>
       <Card className='w-full max-w-md border border-border bg-card shadow-lg text-center p-6'>
         <CardHeader className='space-y-2'>
           <div className='flex justify-center mb-2'>
@@ -43,7 +43,7 @@ function ComingSoonContent() {
 export default function ComingSoonPage() {
   return (
     <Suspense fallback={
-      <div className='flex h-[calc(100vh-8rem)] items-center justify-center bg-background text-muted-foreground'>
+      <div className='flex flex-1 w-full h-[calc(100vh-8rem)] items-center justify-center bg-background text-muted-foreground'>
         Loading module state...
       </div>
     }>

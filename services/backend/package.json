@@ -9,6 +9,7 @@
     "@better-auth/drizzle-adapter": "^1.6.23",
     "@better-auth/infra": "^0.3.6",
     "@elysiajs/cors": "^1.4.2",
+    "@google/generative-ai": "^0.24.1",
     "better-auth": "^1.6.23",
     "drizzle-orm": "^0.45.2",
     "elysia": "latest",

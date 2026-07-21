@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 
@@ -11,11 +11,18 @@ export default function TenantGuard({ children }: { children: React.ReactNode })
   const { data: activeOrg, isPending: activeOrgPending } = authClient.useActiveOrganization();
   const { data: orgs, isPending: orgsPending } = authClient.useListOrganizations();
 
+  // Prevent hydration mismatch: always render skeleton on first paint (both SSR and client),
+  // then allow real content after the component has mounted and auth state is resolved.
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   const isPending = sessionPending || activeOrgPending || orgsPending;
 
-  // If loading, or session is not active, or the active organization is out of sync with the URL slug,
-  // render a skeleton loader instead of children to prevent visual flashing of stale tenant data.
-  if (isPending || !session || !activeOrg || activeOrg.slug !== orgSlug) {
+  // Always show skeleton if not mounted yet (SSR + first client paint = identical output)
+  // or if still loading auth state, or if the org slug doesn't match.
+  if (!hasMounted || isPending || !session || !activeOrg || activeOrg.slug !== orgSlug) {
     return (
       <div className="flex flex-1 flex-col space-y-4 p-4 md:p-6 animate-pulse">
         {/* Header Skeleton */}

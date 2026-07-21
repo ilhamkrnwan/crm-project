@@ -23,6 +23,22 @@ services:
       - redis_data:/data
     restart: unless-stopped
 
+  whatsapp:
+    image: aldinokemal2104/go-whatsapp-web-multidevice:latest
+    container_name: corestack-whatsapp
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    volumes:
+      - whatsapp_data:/app/storages
+    environment:
+      - WHATSAPP_DEBUG=true
+      - WHATSAPP_BASIC_AUTH=admin:admin
+      - WHATSAPP_WEBHOOK=http://host.docker.internal:3001/api/webhooks/whatsapp
+    command:
+      - rest
+
 volumes:
   postgres_data:
   redis_data:
+  whatsapp_data:

@@ -335,3 +335,30 @@ export const activityLog = pgTable("activity_log", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// --- WhatsApp Chat Domain ---
+
+export const conversation = pgTable("conversation", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  organizationId: text("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  customerId: uuid("customer_id")
+    .notNull()
+    .references(() => customer.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("open"), // 'open', 'resolved', 'bot_active'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const message = pgTable("message", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  conversationId: uuid("conversation_id")
+    .notNull()
+    .references(() => conversation.id, { onDelete: "cascade" }),
+  waMessageId: text("wa_message_id").unique(),
+  direction: text("direction").notNull(), // 'inbound' | 'outbound'
+  content: text("content").notNull(),
+  status: text("status").notNull().default("received"), // 'sent', 'delivered', 'read', 'received'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

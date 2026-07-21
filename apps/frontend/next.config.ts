@@ -16,6 +16,22 @@ const baseConfig: NextConfig = {
   transpilePackages: ['geist'],
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/settings/:path*',
+        destination: 'http://localhost:3001/api/settings/:path*'
+      },
+      {
+        source: '/api/inbox/:path*',
+        destination: 'http://localhost:3001/api/inbox/:path*'
+      },
+      {
+        source: '/api/webhooks/:path*',
+        destination: 'http://localhost:3001/api/webhooks/:path*'
+      }
+    ];
   }
 };
 

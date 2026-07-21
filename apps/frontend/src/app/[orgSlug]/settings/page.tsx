@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import { IntegrationsTab } from './integrations-tab';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -129,20 +130,8 @@ export default function SettingsPage() {
     }
   };
 
-  if (orgPending || (activeOrg && loadingData)) {
-    return (
-      <div className='flex h-[calc(100vh-8rem)] items-center justify-center bg-background text-muted-foreground'>
-        Loading configurations...
-      </div>
-    );
-  }
-
   if (!activeOrg) {
-    return (
-      <div className='flex h-[calc(100vh-8rem)] items-center justify-center bg-background text-destructive'>
-        No active organization workspace found.
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -154,9 +143,14 @@ export default function SettingsPage() {
       <Tabs defaultValue='preferences' className='w-full space-y-4'>
         <TabsList>
           <TabsTrigger value='preferences'>Preferences</TabsTrigger>
+          <TabsTrigger value='integrations'>Integrations</TabsTrigger>
           <TabsTrigger value='members'>Team Members</TabsTrigger>
           <TabsTrigger value='invitations'>Invitations</TabsTrigger>
         </TabsList>
+
+        <TabsContent value='integrations'>
+           <IntegrationsTab orgId={activeOrg.id} />
+        </TabsContent>
 
         <TabsContent value='preferences'>
           <Card className='max-w-xl border border-border bg-card shadow-sm'>
