@@ -23,9 +23,9 @@ export default function AppRail() {
       <Link
         href={`/${orgSlug}/overview`}
         aria-label='CoreStack'
-        className='mb-1 flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-zinc-100'
+        className='mb-1 flex size-10 items-center justify-center rounded-xl bg-white border border-zinc-800 dark:border-zinc-700 shadow-xs p-1.5'
       >
-        <Image src='/favicon.ico' alt='CoreStack' width={22} height={22} className='rounded' />
+        <img src='/corestack_logo.png' alt='CoreStack' className='size-full object-contain' />
       </Link>
 
       <div className='bg-sidebar-border mb-1 h-px w-8' />

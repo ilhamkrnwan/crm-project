@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/frontend/public/favicon.svg" alt="CoreStack Logo" width="120" height="120" style="border-radius: 20%; margin-bottom: 20px;" />
+  <img src="apps/frontend/public/corestack_logo.png" alt="CoreStack Logo" width="120" height="120" style="margin-bottom: 20px;" />
 
   # CoreStack
 

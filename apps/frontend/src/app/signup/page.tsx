@@ -82,8 +82,8 @@ export default function SignupPage() {
       <Card className='w-full max-w-md shadow-lg border border-border bg-card'>
         <CardHeader className='space-y-2 text-center'>
           <div className='flex justify-center mb-2'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2'>
-              <img src='/favicon.svg' alt='CoreStack' className='h-8 w-8 object-contain' />
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-zinc-800 dark:border-zinc-700 shadow-sm p-2'>
+              <img src='/corestack_logo.png' alt='CoreStack' className='h-8 w-8 object-contain' />
             </div>
           </div>
           <CardTitle className='text-2xl font-bold tracking-tight text-foreground'>

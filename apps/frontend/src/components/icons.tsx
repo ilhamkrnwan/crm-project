@@ -109,7 +109,7 @@ import {
 
 const CoreStackLogo = ({ className, ...props }: React.ComponentProps<'img'> & { size?: number | string }) => (
   <img
-    src="/favicon.svg"
+    src="/corestack_logo.png"
     alt="CoreStack"
     className={className}
     {...props}
