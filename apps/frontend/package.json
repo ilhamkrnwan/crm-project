@@ -1,5 +1,6 @@
 {
-  "name": "next-shadcn-dashboard-starter",
+  "name": "corestack-frontend",
+  "description": "CoreStack Frontend - Modular Business Operating Platform",
   "version": "1.0.0",
   "private": true,
   "author": {

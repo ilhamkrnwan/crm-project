@@ -1,327 +1,304 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { useRouter } from 'next/navigation';
+import { authClient } from '@/lib/auth-client';
+import PageContainer from '@/components/layout/page-container';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { authClient } from '@/lib/auth-client';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+  DialogTrigger
+} from '@/components/ui/dialog';
+import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
 import { IntegrationsTab } from './integrations-tab';
+
+const TIMEZONES = [
+  { value: 'Asia/Jakarta', label: 'WIB (Asia/Jakarta)' },
+  { value: 'Asia/Makassar', label: 'WITA (Asia/Makassar)' },
+  { value: 'Asia/Jayapura', label: 'WIT (Asia/Jayapura)' }
+];
+
+const CURRENCIES = [
+  { value: 'IDR', label: 'Rupiah (IDR)' },
+  { value: 'USD', label: 'US Dollar (USD)' },
+  { value: 'SGD', label: 'Singapore Dollar (SGD)' }
+];
+
+function saved() {
+  toast.success('Perubahan disimpan');
+}
+
+function NotifRow({
+  title,
+  desc,
+  defaultChecked
+}: {
+  title: string;
+  desc: string;
+  defaultChecked?: boolean;
+}) {
+  return (
+    <div className='flex items-center justify-between gap-4 py-3'>
+      <div className='grid gap-0.5'>
+        <span className='text-sm font-medium'>{title}</span>
+        <span className='text-muted-foreground text-sm'>{desc}</span>
+      </div>
+      <Switch defaultChecked={defaultChecked} />
+    </div>
+  );
+}
 
 export default function SettingsPage() {
   const router = useRouter();
-  
-  // Organization Hooks
-  const { data: activeOrg, isPending: orgPending } = authClient.useActiveOrganization();
-  const [members, setMembers] = useState<any[]>([]);
-  const [invitations, setInvitations] = useState<any[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
-
-  // General Settings State
+  const { data: activeOrg } = authClient.useActiveOrganization();
   const [orgName, setOrgName] = useState('');
   const [orgSlug, setOrgSlug] = useState('');
   const [savingOrg, setSavingOrg] = useState(false);
+  const [timezone, setTimezone] = useState('Asia/Jakarta');
+  const [currency, setCurrency] = useState('IDR');
 
-  // Invite Member State
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<'admin' | 'member'>('member');
-  const [inviting, setInviting] = useState(false);
-
-  const fetchMembersAndInvitations = async () => {
-    if (!activeOrg) return;
-    try {
-      const [membersRes, invitesRes] = await Promise.all([
-        authClient.organization.listMembers(),
-        authClient.organization.listInvitations()
-      ]);
-      
-      if (membersRes?.data) {
-        const membersList = (membersRes.data as any).members || membersRes.data;
-        setMembers(Array.isArray(membersList) ? membersList : []);
-      }
-      
-      if (invitesRes?.data) {
-        const invitesList = (invitesRes.data as any).invitations || invitesRes.data;
-        setInvitations(Array.isArray(invitesList) ? invitesList : []);
-      }
-    } catch (err) {
-      console.error('Failed to fetch members or invitations', err);
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
-  // Sync state when active org loads
   useEffect(() => {
     if (activeOrg) {
       setOrgName(activeOrg.name);
       setOrgSlug(activeOrg.slug);
-      fetchMembersAndInvitations();
     }
   }, [activeOrg]);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    saved();
+  };
 
   const handleUpdateOrg = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!orgName.trim() || !orgSlug.trim()) return;
     setSavingOrg(true);
     try {
-      await authClient.organization.update({
-        data: {
-          name: orgName,
-          slug: orgSlug.toLowerCase().trim().replace(/\s+/g, '-')
-        }
-      });
-      toast.success('Workspace details updated successfully!');
-      router.push(`/${orgSlug}/settings`);
+      const nextSlug = orgSlug.toLowerCase().trim().replace(/\s+/g, '-');
+      await authClient.organization.update({ data: { name: orgName, slug: nextSlug } });
+      toast.success('Detail cabang diperbarui');
+      router.push(`/${nextSlug}/settings`);
       router.refresh();
-    } catch (err) {
-      toast.error('Failed to update workspace details');
+    } catch {
+      toast.error('Gagal memperbarui cabang');
     } finally {
       setSavingOrg(false);
     }
   };
 
-  const handleInviteMember = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inviteEmail.trim()) return;
-    setInviting(true);
-    try {
-      await authClient.organization.inviteMember({
-        email: inviteEmail,
-        role: inviteRole
-      });
-      toast.success(`Invitation sent to ${inviteEmail}`);
-      setInviteEmail('');
-      fetchMembersAndInvitations();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to send invitation');
-    } finally {
-      setInviting(false);
-    }
-  };
-
-  const handleCancelInvite = async (invitationId: string) => {
-    try {
-      await authClient.organization.cancelInvitation({
-        invitationId
-      });
-      toast.success('Invitation cancelled');
-      fetchMembersAndInvitations();
-    } catch (err) {
-      toast.error('Failed to cancel invitation');
-    }
-  };
-
-  const handleKickMember = async (memberId: string) => {
-    const confirm = window.confirm('Are you sure you want to remove this member?');
-    if (!confirm) return;
-    try {
-      await authClient.organization.removeMember({
-        memberIdOrEmail: memberId
-      });
-      toast.success('Member removed');
-      fetchMembersAndInvitations();
-    } catch (err) {
-      toast.error('Failed to remove member');
-    }
-  };
-
-  if (!activeOrg) {
-    return null;
-  }
-
   return (
-    <main className='flex-1 space-y-6 p-4 md:p-8 pt-6 bg-background min-h-screen text-foreground'>
-      <div className='flex items-center justify-between space-y-2'>
-        <h2 className='text-3xl font-bold tracking-tight text-foreground'>Workspace Settings</h2>
-      </div>
-
-      <Tabs defaultValue='preferences' className='w-full space-y-4'>
-        <TabsList>
-          <TabsTrigger value='preferences'>Preferences</TabsTrigger>
-          <TabsTrigger value='integrations'>Integrations</TabsTrigger>
-          <TabsTrigger value='members'>Team Members</TabsTrigger>
-          <TabsTrigger value='invitations'>Invitations</TabsTrigger>
+    <PageContainer pageTitle='Settings' pageDescription='Pengaturan cabang & aplikasi'>
+      <Tabs defaultValue='umum' className='w-full space-y-4'>
+        <TabsList className='flex-wrap'>
+          <TabsTrigger value='umum'>Umum</TabsTrigger>
+          <TabsTrigger value='cabang'>Cabang</TabsTrigger>
+          <TabsTrigger value='notifikasi'>Notifikasi</TabsTrigger>
+          <TabsTrigger value='integrasi'>Integrasi</TabsTrigger>
+          <TabsTrigger value='danger'>Danger zone</TabsTrigger>
         </TabsList>
 
-        <TabsContent value='integrations'>
-           <IntegrationsTab orgId={activeOrg.id} />
-        </TabsContent>
-
-        <TabsContent value='preferences'>
-          <Card className='max-w-xl border border-border bg-card shadow-sm'>
+        <TabsContent value='umum'>
+          <Card className='max-w-xl'>
             <CardHeader>
-              <CardTitle className='text-lg font-semibold text-foreground'>Workspace Details</CardTitle>
-              <CardDescription className='text-muted-foreground'>
-                Edit organization workspace display name and URL slug.
-              </CardDescription>
+              <CardTitle className='text-lg'>Umum</CardTitle>
+              <CardDescription>Nama cabang, slug URL, zona waktu, dan mata uang.</CardDescription>
             </CardHeader>
             <form onSubmit={handleUpdateOrg}>
               <CardContent className='space-y-4'>
                 <div className='space-y-2'>
-                  <Label htmlFor='orgName' className='text-foreground'>Workspace Name</Label>
+                  <Label htmlFor='branchName'>Nama cabang</Label>
                   <Input
-                    id='orgName'
-                    type='text'
+                    id='branchName'
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
-                    required
+                    placeholder='Cabang Jakarta'
                     disabled={savingOrg}
                   />
                 </div>
                 <div className='space-y-2'>
-                  <Label htmlFor='orgSlug' className='text-foreground'>Workspace Slug (URL)</Label>
+                  <Label htmlFor='branchSlug'>Slug URL</Label>
                   <Input
-                    id='orgSlug'
-                    type='text'
+                    id='branchSlug'
                     value={orgSlug}
                     onChange={(e) => setOrgSlug(e.target.value)}
-                    required
+                    placeholder='cabang-jakarta'
                     disabled={savingOrg}
                   />
                 </div>
+                <div className='space-y-2'>
+                  <Label>Zona waktu</Label>
+                  <Select value={timezone} onValueChange={(v) => v && setTimezone(v)}>
+                    <SelectTrigger className='w-full'>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIMEZONES.map((tz) => (
+                        <SelectItem key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label>Mata uang</Label>
+                  <Select value={currency} onValueChange={(v) => v && setCurrency(v)}>
+                    <SelectTrigger className='w-full'>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CURRENCIES.map((c) => (
+                        <SelectItem key={c.value} value={c.value}>
+                          {c.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </CardContent>
-              <CardFooter className='border-t border-border pt-4 flex justify-end'>
-                <Button type='submit' disabled={savingOrg}>
-                  {savingOrg ? 'Saving...' : 'Save Workspace'}
+              <CardFooter className='border-t pt-4'>
+                <Button type='submit' className='ml-auto' disabled={savingOrg}>
+                  {savingOrg ? 'Menyimpan...' : 'Simpan perubahan'}
                 </Button>
               </CardFooter>
             </form>
           </Card>
         </TabsContent>
 
-        <TabsContent value='members'>
-          <Card className='border border-border bg-card shadow-sm'>
+        <TabsContent value='cabang'>
+          <Card className='max-w-xl'>
             <CardHeader>
-              <CardTitle className='text-lg font-semibold text-foreground'>Active Members</CardTitle>
-              <CardDescription className='text-muted-foreground'>
-                Manage team members and roles inside this workspace.
-              </CardDescription>
+              <CardTitle className='text-lg'>Detail cabang</CardTitle>
+              <CardDescription>Alamat dan kontak cabang ini.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className='divide-y divide-border'>
-                {members?.map((member: any) => (
-                  <div key={member.id} className='flex items-center justify-between py-3 first:pt-0 last:pb-0'>
-                    <div className='flex items-center gap-3'>
-                      <Avatar className='h-9 w-9 border border-border shadow-xs'>
-                        <AvatarImage src={member.user?.image || undefined} alt={member.user?.name} />
-                        <AvatarFallback className='bg-muted text-muted-foreground text-xs'>
-                          {member.user?.name?.slice(0, 2).toUpperCase() || 'MB'}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className='grid gap-0.5'>
-                        <span className='text-sm font-medium text-foreground'>{member.user?.name}</span>
-                        <span className='text-xs text-muted-foreground'>{member.user?.email}</span>
-                      </div>
-                    </div>
-                    <div className='flex items-center gap-4'>
-                      <span className='inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground border border-border capitalize'>
-                        {member.role}
-                      </span>
-                      {member.role !== 'owner' && (
-                        <Button
-                          variant='destructive'
-                          size='sm'
-                          className='h-8'
-                          onClick={() => handleKickMember(member.id)}
-                        >
-                          Remove
-                        </Button>
-                      )}
-                    </div>
+            <form onSubmit={handleSave}>
+              <CardContent className='space-y-4'>
+                <div className='space-y-2'>
+                  <Label htmlFor='address'>Alamat</Label>
+                  <Input id='address' defaultValue='Jl. Sudirman No. 45' />
+                </div>
+                <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='city'>Kota</Label>
+                    <Input id='city' defaultValue='Jakarta Selatan' />
                   </div>
-                ))}
-              </div>
-            </CardContent>
+                  <div className='space-y-2'>
+                    <Label htmlFor='phone'>Telepon</Label>
+                    <Input id='phone' type='tel' defaultValue='021-5550123' />
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter className='border-t pt-4'>
+                <Button type='submit' className='ml-auto'>
+                  Simpan perubahan
+                </Button>
+              </CardFooter>
+            </form>
           </Card>
         </TabsContent>
 
-        <TabsContent value='invitations' className='space-y-4'>
-          <div className='grid gap-6 md:grid-cols-2'>
-            <Card className='border border-border bg-card shadow-sm'>
-              <CardHeader>
-                <CardTitle className='text-lg font-semibold text-foreground'>Invite Member</CardTitle>
-                <CardDescription className='text-muted-foreground'>
-                  Send email invitations to new team members.
-                </CardDescription>
-              </CardHeader>
-              <form onSubmit={handleInviteMember}>
-                <CardContent className='space-y-4'>
-                  <div className='space-y-2'>
-                    <Label htmlFor='inviteEmail' className='text-foreground'>Email Address</Label>
-                    <Input
-                      id='inviteEmail'
-                      type='email'
-                      placeholder='colleague@company.com'
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      required
-                      disabled={inviting}
-                    />
-                  </div>
-                  <div className='space-y-2'>
-                    <Label htmlFor='inviteRole' className='text-foreground'>Role</Label>
-                    <select
-                      id='inviteRole'
-                      value={inviteRole}
-                      onChange={(e) => setInviteRole(e.target.value as 'admin' | 'member')}
-                      disabled={inviting}
-                      className='flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-foreground'
-                    >
-                      <option value='member'>Member</option>
-                      <option value='admin'>Admin</option>
-                    </select>
-                  </div>
-                </CardContent>
-                <CardFooter className='border-t border-border pt-4 flex justify-end'>
-                  <Button type='submit' disabled={inviting}>
-                    {inviting ? 'Sending...' : 'Send Invite'}
-                  </Button>
-                </CardFooter>
-              </form>
-            </Card>
+        <TabsContent value='notifikasi'>
+          <Card className='max-w-xl'>
+            <CardHeader>
+              <CardTitle className='text-lg'>Notifikasi</CardTitle>
+              <CardDescription>Atur cara kamu menerima pemberitahuan.</CardDescription>
+            </CardHeader>
+            <CardContent className='divide-y'>
+              <NotifRow
+                title='Notifikasi email'
+                desc='Ringkasan order dan lead lewat email.'
+                defaultChecked
+              />
+              <NotifRow title='Notifikasi push' desc='Pemberitahuan real-time di browser.' />
+              <NotifRow
+                title='Alert WhatsApp'
+                desc='Kirim peringatan penting ke WhatsApp admin.'
+                defaultChecked
+              />
+            </CardContent>
+            <CardFooter className='border-t pt-4'>
+              <Button className='ml-auto' onClick={saved}>
+                Simpan perubahan
+              </Button>
+            </CardFooter>
+          </Card>
+        </TabsContent>
 
-            <Card className='border border-border bg-card shadow-sm'>
-              <CardHeader>
-                <CardTitle className='text-lg font-semibold text-foreground'>Pending Invitations</CardTitle>
-                <CardDescription className='text-muted-foreground'>
-                  Manage open invites sent to prospective members.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className='divide-y divide-border'>
-                  {invitations && invitations.length > 0 ? (
-                    invitations.map((invite: any) => (
-                      <div key={invite.id} className='flex items-center justify-between py-3 first:pt-0 last:pb-0'>
-                        <div className='grid gap-0.5'>
-                          <span className='text-sm font-medium text-foreground'>{invite.email}</span>
-                          <span className='text-xs text-muted-foreground capitalize'>Role: {invite.role}</span>
-                        </div>
-                        <Button
-                          variant='outline'
-                          size='sm'
-                          className='h-8 text-destructive hover:bg-destructive/10'
-                          onClick={() => handleCancelInvite(invite.id)}
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className='text-center py-6 text-sm text-muted-foreground'>
-                      No pending invitations.
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value='integrasi'>
+          <IntegrationsTab />
+        </TabsContent>
+
+        <TabsContent value='danger'>
+          <Card className='border-destructive/40 max-w-xl'>
+            <CardHeader>
+              <CardTitle className='text-destructive text-lg'>Danger zone</CardTitle>
+              <CardDescription>
+                Tindakan berikut permanen dan tidak bisa dibatalkan.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className='flex items-center justify-between gap-4'>
+              <div className='grid gap-0.5'>
+                <span className='text-sm font-medium'>Hapus cabang</span>
+                <span className='text-muted-foreground text-sm'>
+                  Menghapus seluruh data cabang ini secara permanen.
+                </span>
+              </div>
+              <Dialog>
+                <DialogTrigger render={<Button variant='destructive' />}>
+                  <Icons.trash className='size-4' />
+                  Hapus cabang
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Hapus cabang ini?</DialogTitle>
+                    <DialogDescription>
+                      Semua order, produk, dan pelanggan cabang akan dihapus permanen. Tindakan ini
+                      tidak dapat dibatalkan.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <DialogClose render={<Button type='button' variant='outline' />}>
+                      Batal
+                    </DialogClose>
+                    <DialogClose
+                      render={<Button variant='destructive' />}
+                      onClick={() => toast.success('Cabang dihapus')}
+                    >
+                      Ya, hapus cabang
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
-    </main>
+    </PageContainer>
   );
 }

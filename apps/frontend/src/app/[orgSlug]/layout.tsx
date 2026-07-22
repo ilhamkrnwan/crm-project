@@ -8,10 +8,11 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import OrgSync from '@/components/layout/org-sync';
 import TenantGuard from '@/components/layout/tenant-guard';
+import AppRail from '@/components/layout/app-rail';
 
 export const metadata: Metadata = {
-  title: 'Next Shadcn Dashboard Starter',
-  description: 'Basic dashboard with Next.js and Shadcn',
+  title: 'CoreStack',
+  description: 'Modular business operating platform',
   robots: {
     index: false,
     follow: false
@@ -26,6 +27,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <KBar>
       <OrgSync />
       <SidebarProvider defaultOpen={defaultOpen}>
+        <AppRail />
         <AppSidebar />
         <SidebarInset>
           <Header />

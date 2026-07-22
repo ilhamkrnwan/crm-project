@@ -17,8 +17,20 @@ const META_THEME_COLORS = {
 };
 
 export const metadata: Metadata = {
-  title: 'Next Shadcn',
-  description: 'Basic dashboard with Next.js and Shadcn'
+  title: 'CoreStack - Modular Business Operating Platform',
+  description: 'CoreStack is a next-generation modular business operating platform for modern organizations. Unified CRM, POS, Inventory, Omnichannel Chat, AI Gateway, and multi-tenant management.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' }
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+    ]
+  },
+  manifest: '/site.webmanifest'
 };
 
 export const viewport: Viewport = {

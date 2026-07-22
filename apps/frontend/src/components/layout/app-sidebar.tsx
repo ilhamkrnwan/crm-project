@@ -25,9 +25,9 @@ import {
   SidebarMenuSubItem,
   SidebarRail
 } from '@/components/ui/sidebar';
-import { navGroups } from '@/config/nav-config';
+import type { NavItem } from '@/types';
+import { getApp, getActiveAppId, DEFAULT_APP_ID } from '@/config/app-config';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
 import Link from 'next/link';
 import { usePathname, useRouter, useParams } from 'next/navigation';
 import * as React from 'react';
@@ -44,7 +44,9 @@ export default function AppSidebar() {
   const orgSlug = params?.orgSlug as string;
 
   const { isOpen } = useMediaQuery();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const activeAppId = getActiveAppId(pathname, orgSlug) ?? DEFAULT_APP_ID;
+  const activeApp = getApp(activeAppId);
+  const filteredGroups = activeApp?.groups ?? [];
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const user = session?.user;
 
@@ -74,7 +76,7 @@ export default function AppSidebar() {
   }, [isOpen]);
 
   return (
-    <Sidebar collapsible='icon'>
+    <Sidebar collapsible='icon' className='left-16'>
       <SidebarHeader>
         <OrgSwitcher />
       </SidebarHeader>
@@ -83,8 +85,8 @@ export default function AppSidebar() {
           <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
             {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
             <SidebarMenu>
-              {group.items.map((item) => {
-                const Icon = item.icon ? Icons[item.icon] : Icons.logo;
+              {group.items.map((item: NavItem) => {
+                const Icon = item.icon && item.icon in Icons ? Icons[item.icon as keyof typeof Icons] : Icons.logo;
                 const resolvedUrl = getResolvedUrl(item.url);
                 const isActive = pathname === resolvedUrl;
 
@@ -106,7 +108,7 @@ export default function AppSidebar() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub>
-                        {item.items?.map((subItem) => {
+                        {item.items?.map((subItem: NavItem) => {
                           const resolvedSubUrl = getResolvedUrl(subItem.url);
                           return (
                             <SidebarMenuSubItem key={subItem.title}>

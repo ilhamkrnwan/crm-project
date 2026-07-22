@@ -2,8 +2,25 @@ import {
   IconAdjustmentsHorizontal,
   IconAlertCircle,
   IconAlertTriangle,
+  IconApps,
   IconArrowRight,
   IconBell,
+  IconBuildingStore,
+  IconBuildingWarehouse,
+  IconCashRegister,
+  IconChartBar,
+  IconClipboardList,
+  IconHistory,
+  IconPackage,
+  IconPlugConnected,
+  IconReceipt,
+  IconReport,
+  IconShoppingCart,
+  IconSpeakerphone,
+  IconTag,
+  IconTimeline,
+  IconTruckDelivery,
+  IconWallet,
   IconBold,
   IconBox,
   IconBrandGithub,
@@ -90,6 +107,15 @@ import {
   IconX
 } from '@tabler/icons-react';
 
+const CoreStackLogo = ({ className, ...props }: React.ComponentProps<'img'> & { size?: number | string }) => (
+  <img
+    src="/favicon.svg"
+    alt="CoreStack"
+    className={className}
+    {...props}
+  />
+);
+
 export type Icon = React.ComponentType<IconProps>;
 
 export const Icons = {
@@ -140,7 +166,7 @@ export const Icons = {
   // Brand
   github: IconBrandGithub,
   twitter: IconBrandTwitter,
-  logo: IconCommand,
+  logo: CoreStackLogo as unknown as Icon,
 
   // Communication
   chat: IconMessage,
@@ -211,6 +237,25 @@ export const Icons = {
   toastWarning: IconAlertTriangle,
   toastError: IconCircleX,
   toastLoading: IconLoader2,
+
+  // Business modules
+  apps: IconApps,
+  cashRegister: IconCashRegister,
+  warehouse: IconBuildingWarehouse,
+  store: IconBuildingStore,
+  package: IconPackage,
+  timeline: IconTimeline,
+  report: IconReport,
+  megaphone: IconSpeakerphone,
+  chartBar: IconChartBar,
+  truck: IconTruckDelivery,
+  plug: IconPlugConnected,
+  receipt: IconReceipt,
+  cart: IconShoppingCart,
+  wallet: IconWallet,
+  history: IconHistory,
+  clipboardList: IconClipboardList,
+  tag: IconTag,
 
   // Misc
   pizza: IconPizza,

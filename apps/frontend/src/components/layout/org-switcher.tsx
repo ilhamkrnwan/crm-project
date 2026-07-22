@@ -43,12 +43,12 @@ export default function OrgSwitcher() {
       await authClient.organization.setActive({ organizationId: orgId });
       const selectedOrg = orgs?.find(o => o.id === orgId);
       if (selectedOrg) {
-        toast.success('Switched workspace successfully');
+        toast.success('Cabang aktif diganti');
         router.push(`/${selectedOrg.slug}/overview`);
         router.refresh();
       }
     } catch (err) {
-      toast.error('Failed to switch workspace');
+      toast.error('Gagal mengganti cabang');
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,7 @@ export default function OrgSwitcher() {
         name: newOrgName,
         slug: newOrgName.toLowerCase().trim().replace(/\s+/g, '-')
       });
-      toast.success('Workspace created successfully!');
+      toast.success('Cabang dibuat');
       setNewOrgName('');
       setDialogOpen(false);
       
@@ -74,7 +74,7 @@ export default function OrgSwitcher() {
         router.refresh();
       }
     } catch (err) {
-      toast.error('Failed to create workspace');
+      toast.error('Gagal membuat cabang');
     } finally {
       setCreating(false);
     }
@@ -95,7 +95,7 @@ export default function OrgSwitcher() {
           }
         >
           <div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-zinc-800 text-zinc-100'>
-            <Icons.logo className='size-4' />
+            <Icons.galleryVerticalEnd className='size-4' />
           </div>
           <div className='grid flex-1 text-left text-sm leading-tight ml-2'>
             {isFetching ? (
@@ -106,9 +106,9 @@ export default function OrgSwitcher() {
             ) : (
               <>
                 <span className='truncate font-semibold text-zinc-200'>
-                  {activeOrg?.name || 'Personal Account'}
+                  {activeOrg?.name || 'Pilih cabang'}
                 </span>
-                <span className='truncate text-xs text-zinc-400'>Workspace</span>
+                <span className='truncate text-xs text-zinc-400'>Cabang</span>
               </>
             )}
           </div>
@@ -122,7 +122,7 @@ export default function OrgSwitcher() {
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className='text-xs text-muted-foreground px-2 py-1.5'>
-              Workspaces
+              Cabang
             </DropdownMenuLabel>
             {orgs?.map((org) => (
               <DropdownMenuItem
@@ -142,8 +142,8 @@ export default function OrgSwitcher() {
             onClick={() => setDialogOpen(true)}
             className='cursor-pointer text-primary focus:text-primary'
           >
-            <Icons.logo className='mr-2 h-4 w-4' />
-            Create Workspace
+            <Icons.galleryVerticalEnd className='mr-2 h-4 w-4' />
+            Tambah cabang
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -151,19 +151,19 @@ export default function OrgSwitcher() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create Workspace</DialogTitle>
+            <DialogTitle>Tambah cabang</DialogTitle>
             <DialogDescription>
-              Add a new organization workspace to manage your modular stack.
+              Buat cabang baru untuk memisahkan data operasional per lokasi.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateOrg} className='space-y-4'>
             <div className='space-y-2'>
               <label htmlFor='orgName' className='text-sm font-medium text-foreground'>
-                Workspace Name
+                Nama cabang
               </label>
               <Input
                 id='orgName'
-                placeholder='My Company Ltd.'
+                placeholder='Cabang Jakarta'
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
                 required

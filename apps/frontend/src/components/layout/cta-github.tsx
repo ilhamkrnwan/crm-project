@@ -6,7 +6,7 @@ export default function CtaGithub() {
   return (
     <a
       aria-label='View on GitHub'
-      href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+      href='https://github.com/ilhamkrnwan/crm-project'
       rel='noopener noreferrer'
       target='_blank'
       className={cn(
