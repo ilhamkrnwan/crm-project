@@ -19,10 +19,10 @@ export default function OrgSync() {
     if (sessionPending || activeOrgPending || orgsPending) return;
 
     // If there is no active session, redirect to login
+    // Don't call signOut() here — it causes cascading signOut loops
+    // when multiple components detect session=null simultaneously
     if (!session) {
-      authClient.signOut().finally(() => {
-        router.push('/login');
-      });
+      router.replace('/login');
       return;
     }
 

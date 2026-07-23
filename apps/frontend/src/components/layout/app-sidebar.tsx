@@ -50,19 +50,30 @@ export default function AppSidebar() {
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const user = session?.user;
 
+  const [signingOut, setSigningOut] = React.useState(false);
+
   const handleSignOut = async () => {
+    if (signingOut) return; // Prevent double-click
+    setSigningOut(true);
     try {
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
             toast.success('Signed out successfully');
-            router.push('/login');
-            router.refresh();
+            // Use hard redirect to completely reset all React state and hooks.
+            // This prevents race conditions where useSession() in other components
+            // (OrgSync, TenantGuard) detect session=null and trigger redundant signOuts.
+            window.location.href = '/login';
+          },
+          onError: () => {
+            toast.error('Failed to sign out');
+            setSigningOut(false);
           }
         }
       });
-    } catch (err: any) {
+    } catch {
       toast.error('Failed to sign out');
+      setSigningOut(false);
     }
   };
 

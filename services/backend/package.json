@@ -3,7 +3,8 @@
   "version": "1.0.50",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "seed": "bun run src/db/seed.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.6.23",
@@ -17,6 +18,7 @@
     "postgres": "^3.4.9"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.5.0",
     "@sinclair/typebox": "^0.34.52",
     "@types/ioredis": "^5.0.0",
     "bun-types": "latest",

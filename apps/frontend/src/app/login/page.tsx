@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,8 @@ import { authClient } from '@/lib/auth-client';
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,15 +38,15 @@ export default function LoginPage() {
       const { error } = await authClient.signIn.email({
         email,
         password,
-        callbackURL: '/dashboard/overview'
+        callbackURL: redirectTo
       });
 
       if (error) {
         toast.error(error.message || 'Failed to sign in');
       } else {
         toast.success('Signed in successfully!');
-        router.push('/dashboard/overview');
-        router.refresh();
+        // Hard redirect to handle session cookie propagation
+        window.location.href = redirectTo;
       }
     } catch (err: any) {
       toast.error(err?.message || 'An unexpected error occurred');
@@ -58,7 +60,7 @@ export default function LoginPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: '/dashboard/overview'
+        callbackURL: redirectTo
       });
       if (error) {
         toast.error(error.message || 'Failed to sign in with Google');

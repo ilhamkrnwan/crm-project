@@ -43,15 +43,15 @@ export default function SignupPage() {
         email,
         password,
         name,
-        callbackURL: '/dashboard/overview'
+        callbackURL: '/'
       });
 
       if (error) {
         toast.error(error.message || 'Failed to sign up');
       } else {
         toast.success('Account created successfully! Welcome!');
-        router.push('/dashboard/overview');
-        router.refresh();
+        // Hard redirect to / so the root page handles org creation flow
+        window.location.href = '/';
       }
     } catch (err: any) {
       toast.error(err?.message || 'An unexpected error occurred');
@@ -65,7 +65,7 @@ export default function SignupPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: '/dashboard/overview'
+        callbackURL: '/'
       });
       if (error) {
         toast.error(error.message || 'Failed to sign up with Google');

@@ -8,6 +8,9 @@ import { organizationController } from "./controllers/organization";
 import { whatsappController } from "./controllers/whatsapp";
 import { inboxController } from "./controllers/inbox";
 import { settingsController } from "./controllers/settings";
+import { productsController } from "./controllers/products";
+import { customersController } from "./controllers/customers";
+import { inventoryController } from "./controllers/inventory";
 import { tenantPlugin } from "./middleware/tenant";
 
 // Auth protection plugin
@@ -45,6 +48,9 @@ const app = new Elysia()
   .use(whatsappController)
   .use(inboxController)
   .use(settingsController)
+  .use(productsController)
+  .use(customersController)
+  .use(inventoryController)
   .get("/", () => ({
     message: "Welcome to CoreStack API Gateway",
     status: "healthy",

@@ -17,7 +17,9 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
 import { idr } from '@/lib/mock';
-import { orders, type OrderStatus } from '../mock';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { orders, type Order, type OrderStatus } from '../mock';
 
 const statusMeta: Record<OrderStatus, { label: string; className: string }> = {
   pending: { label: 'Pending', className: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' },
@@ -56,6 +58,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 export function OrdersTable() {
   const [filter, setFilter] = useState<string>('all');
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const filtered = useMemo(
     () => (filter === 'all' ? orders : orders.filter((o) => o.status === filter)),
@@ -110,7 +113,11 @@ export function OrdersTable() {
             </TableHeader>
             <TableBody>
               {filtered.map((o) => (
-                <TableRow key={o.id}>
+                <TableRow
+                  key={o.id}
+                  className='cursor-pointer hover:bg-muted/50 transition-colors'
+                  onClick={() => setSelectedOrder(o)}
+                >
                   <TableCell className='px-4 font-medium'>{o.id}</TableCell>
                   <TableCell>{o.customer}</TableCell>
                   <TableCell className='text-muted-foreground'>{dateFmt.format(o.date)}</TableCell>
@@ -134,6 +141,68 @@ export function OrdersTable() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={selectedOrder !== null} onOpenChange={(open) => !open && setSelectedOrder(null)}>
+        <DialogContent className='sm:max-w-md'>
+          <DialogHeader>
+            <DialogTitle className='flex items-center justify-between'>
+              <span>Faktur {selectedOrder?.id}</span>
+              {selectedOrder && (
+                <Badge variant='secondary' className={statusMeta[selectedOrder.status].className}>
+                  {statusMeta[selectedOrder.status].label}
+                </Badge>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              Detail pesanan dari {selectedOrder?.customer}
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedOrder && (
+            <div className='flex flex-col gap-4 text-sm'>
+              <div className='grid grid-cols-2 gap-2 bg-muted/40 p-3 rounded-lg'>
+                <div>
+                  <p className='text-muted-foreground text-xs'>Tanggal Pesanan</p>
+                  <p className='font-medium'>{dateFmt.format(selectedOrder.date)}</p>
+                </div>
+                <div>
+                  <p className='text-muted-foreground text-xs'>Jumlah Produk</p>
+                  <p className='font-medium'>{selectedOrder.itemsCount} Item</p>
+                </div>
+              </div>
+
+              <div className='space-y-2'>
+                <p className='font-semibold text-xs text-muted-foreground uppercase tracking-wider'>Ringkasan Pembayaran</p>
+                <div className='flex justify-between text-muted-foreground'>
+                  <span>Subtotal</span>
+                  <span>{idr(Math.round(selectedOrder.total * 0.89))}</span>
+                </div>
+                <div className='flex justify-between text-muted-foreground'>
+                  <span>Pajak PPN (11%)</span>
+                  <span>{idr(Math.round(selectedOrder.total * 0.11))}</span>
+                </div>
+                <Separator className='my-2' />
+                <div className='flex justify-between text-base font-bold text-foreground'>
+                  <span>Total Faktur</span>
+                  <span className='text-primary'>{idr(selectedOrder.total)}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className='gap-2 sm:gap-0 mt-2'>
+            <Button
+              variant='outline'
+              onClick={() => {
+                toast.info(`Mencetak faktur ${selectedOrder?.id}`);
+              }}
+            >
+              Cetak Faktur
+            </Button>
+            <Button onClick={() => setSelectedOrder(null)}>Tutup</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

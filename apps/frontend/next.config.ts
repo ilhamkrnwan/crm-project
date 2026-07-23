@@ -18,18 +18,35 @@ const baseConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === 'production'
   },
   async rewrites() {
+    const backendUrl = process.env.INTERNAL_BACKEND_URL || 'http://localhost:3001';
     return [
       {
+        source: '/api/auth/:path*',
+        destination: `${backendUrl}/api/auth/:path*`
+      },
+      {
         source: '/api/settings/:path*',
-        destination: 'http://localhost:3001/api/settings/:path*'
+        destination: `${backendUrl}/api/settings/:path*`
       },
       {
         source: '/api/inbox/:path*',
-        destination: 'http://localhost:3001/api/inbox/:path*'
+        destination: `${backendUrl}/api/inbox/:path*`
       },
       {
         source: '/api/webhooks/:path*',
-        destination: 'http://localhost:3001/api/webhooks/:path*'
+        destination: `${backendUrl}/api/webhooks/:path*`
+      },
+      {
+        source: '/api/products/:path*',
+        destination: `${backendUrl}/api/products/:path*`
+      },
+      {
+        source: '/api/customers/:path*',
+        destination: `${backendUrl}/api/customers/:path*`
+      },
+      {
+        source: '/api/inventory/:path*',
+        destination: `${backendUrl}/api/inventory/:path*`
       }
     ];
   }

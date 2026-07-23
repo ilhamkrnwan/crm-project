@@ -68,8 +68,18 @@ export default function PosTerminal() {
     setPayOpen(true);
   }
 
+  const numericAmount = parseFloat(amount || '0');
+  const changeAmount = method === 'tunai' ? Math.max(0, numericAmount - total) : 0;
+  const isInsufficient = method === 'tunai' && numericAmount < total;
+
   function process() {
-    toast.success('Pembayaran berhasil');
+    if (isInsufficient) {
+      toast.error('Jumlah pembayaran kurang dari total tagihan!');
+      return;
+    }
+    toast.success('Pembayaran berhasil!', {
+      description: method === 'tunai' && changeAmount > 0 ? `Kembalian: ${idr(changeAmount)}` : undefined
+    });
     clear();
     setPayOpen(false);
   }
@@ -224,12 +234,12 @@ export default function PosTerminal() {
       <Dialog open={payOpen} onOpenChange={setPayOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Pembayaran</DialogTitle>
-            <DialogDescription>Total tagihan {idr(total)}</DialogDescription>
+            <DialogTitle>Pembayaran Kasir</DialogTitle>
+            <DialogDescription>Total tagihan: <span className='font-bold text-foreground'>{idr(total)}</span></DialogDescription>
           </DialogHeader>
           <div className='flex flex-col gap-4'>
             <div className='flex flex-col gap-2'>
-              <Label htmlFor='pay-method'>Metode pembayaran</Label>
+              <Label htmlFor='pay-method'>Metode Pembayaran</Label>
               <Select
                 items={paymentMethods}
                 value={method}
@@ -248,7 +258,7 @@ export default function PosTerminal() {
               </Select>
             </div>
             <div className='flex flex-col gap-2'>
-              <Label htmlFor='pay-amount'>Jumlah dibayar</Label>
+              <Label htmlFor='pay-amount'>Jumlah Dibayar (Rp)</Label>
               <Input
                 id='pay-amount'
                 type='number'
@@ -257,12 +267,36 @@ export default function PosTerminal() {
                 onChange={(e) => setAmount(e.target.value)}
               />
             </div>
+            {method === 'tunai' && (
+              <>
+                <div className='flex flex-wrap gap-2'>
+                  <Button variant='outline' size='sm' onClick={() => setAmount(String(total))}>
+                    Uang Pas
+                  </Button>
+                  <Button variant='outline' size='sm' onClick={() => setAmount('50000')}>
+                    Rp 50.000
+                  </Button>
+                  <Button variant='outline' size='sm' onClick={() => setAmount('100000')}>
+                    Rp 100.000
+                  </Button>
+                  <Button variant='outline' size='sm' onClick={() => setAmount('200000')}>
+                    Rp 200.000
+                  </Button>
+                </div>
+                <div className='rounded-lg bg-muted/60 p-3 flex justify-between items-center text-sm'>
+                  <span className='text-muted-foreground font-medium'>Kembalian:</span>
+                  <span className={`text-base font-bold ${isInsufficient ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    {isInsufficient ? 'Nominal Kurang' : idr(changeAmount)}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
-          <DialogFooter>
+          <DialogFooter className='mt-2'>
             <Button variant='outline' onClick={() => setPayOpen(false)}>
               Batal
             </Button>
-            <Button onClick={process}>Proses pembayaran</Button>
+            <Button onClick={process} disabled={isInsufficient}>Proses Pembayaran</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
